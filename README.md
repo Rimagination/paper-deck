@@ -10,7 +10,9 @@ app_port: 7860
 
 # PaperDeck
 
-PaperDeck is the literature discovery and card-drawing application behind `https://paperdeck.scansci.com/`.
+**用抽卡的方式发现学术论文。** 在 [PaperDeck](https://paperdeck.scansci.com/) 浏览论文卡片，遇到感兴趣的研究，再回到原文核对方法与结论。只想读论文可以直接打开网页，本地开发步骤见下文。
+
+**Discover papers by browsing research cards.** [Open PaperDeck](https://paperdeck.scansci.com/) to explore the literature without a local setup. Use a card to decide what to read, then check the original paper before citing it.
 
 This repository is the application itself:
 
