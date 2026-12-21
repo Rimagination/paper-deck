@@ -10,59 +10,34 @@ app_port: 7860
 
 # PaperDeck
 
-**用抽卡的方式发现学术论文。** 在 [PaperDeck](https://paperdeck.scansci.com/) 浏览论文卡片，遇到感兴趣的研究，再回到原文核对方法与结论。只想读论文可以直接打开网页，本地开发步骤见下文。
+[简体中文](./README.zh-CN.md) · **English**
 
-**Discover papers by browsing research cards.** [Open PaperDeck](https://paperdeck.scansci.com/) to explore the literature without a local setup. Use a card to decide what to read, then check the original paper before citing it.
+**[Open PaperDeck](https://paperdeck.scansci.com/)** to discover papers by browsing research cards. Pick what to read, then check the methods and conclusions in the original paper.
 
-This repository is the application itself:
+## Quick start
 
-- Frontend: React + Vite
-- Backend: FastAPI
-- Production host: Hugging Face Space
-- Custom domain: `paperdeck.scansci.com` via Cloudflare Worker reverse proxy
+Open the website without installing anything. Browse Discovery or try the Draw view. Choose a card and check the title and DOI in its details. When a DOI is missing, look for the fallback identifier.
 
-## Repository Roles
+## Examples and limits
 
-- `D:\VSP\paper-deck`
-  - The PaperDeck application source code
-  - Builds the frontend and backend into one Docker image for Hugging Face Spaces
-- `D:\VSP\scansci-portal-repo`
-  - The `www.scansci.com` portal
-  - Owns the Cloudflare Worker proxy config for `paperdeck.scansci.com`
-
-If PaperDeck UI or API changes, this repository is the source of truth.
-If custom domain routing changes, check `D:\VSP\scansci-portal-repo`.
-
-## Runtime Architecture
-
-Production request flow:
-
-1. User opens `https://paperdeck.scansci.com`
-2. Cloudflare Worker proxies traffic to the Hugging Face Space
-3. Hugging Face builds the Docker image from this repository
-4. FastAPI serves `/api/*`, `/health`, and the checked-in frontend bundle on port `7860`
-
-Relevant files:
-
-- `D:\VSP\paper-deck\Dockerfile`
-- `D:\VSP\paper-deck\backend\main.py`
-- `D:\VSP\paper-deck\.github\workflows\deploy-huggingface.yml`
-- `D:\VSP\scansci-portal-repo\worker\paper-deck-proxy.js`
-- `D:\VSP\scansci-portal-repo\worker\wrangler.paper-deck.toml`
+- **Pick a lab meeting paper.** Explore cards across topics, shortlist relevant studies and locate the originals by DOI or identifier.
+- **Follow a topic.** Revisit papers in Subscriptions and Library. Check the study population, methods and conclusions in the source before citing it.
+- **Use a custom AI provider.** Open the settings gear in the header. An active provider writes `paper-deck-ai-providers` and `paper-deck-ai-active` to browser `localStorage`. Keep this in mind on shared devices.
 
 ## Local Development
+
+Use Python, Node.js and npm. Start two PowerShell sessions at the repository root.
 
 ### Backend
 
 ```powershell
-cd D:\VSP\paper-deck
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r backend\requirements.txt
 uvicorn backend.main:app --host 127.0.0.1 --port 8004 --reload
 ```
 
-Backend health:
+Check the backend from a separate terminal. Expect `{"status":"ok"}`.
 
 ```powershell
 Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8004/health
@@ -71,73 +46,34 @@ Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8004/health
 ### Frontend
 
 ```powershell
-cd D:\VSP\paper-deck\frontend
+cd frontend
 npm install
 npm run dev -- --host 127.0.0.1 --port 5173
 ```
 
-Frontend dev URL:
+Open the [development site](http://localhost:5173). The React and Vite frontend calls `http://localhost:8004/api` by default during development and `/api` in production.
 
-```text
-http://localhost:5173
-```
+<a id="repository-roles"></a>
 
-In development, the frontend targets `http://localhost:8004/api` by default.
-In production, the frontend targets `/api`.
+## Runtime Architecture
+
+- This repository owns the UI and FastAPI service. See the [Dockerfile](Dockerfile), [backend entry point](backend/main.py) and [deployment workflow](.github/workflows/deploy-huggingface.yml).
+- Hugging Face Spaces runs a single Docker image. FastAPI serves `/api/*`, `/health` and the `frontend/dist/` bundle on port `7860`.
+- As with Paper Atlas, a Cloudflare Worker proxies the custom domain to the Space. For routing issues, inspect `worker/paper-deck-proxy.js` and `worker/wrangler.paper-deck.toml` in `scansci-portal-repo`.
+
+<a id="deployment-policy"></a>
 
 ## Production Deployment
 
-### Canonical path
+Pushes to a deployment branch trigger GitHub Actions to build the frontend, check backend imports and mirror the revision with its latest frontend bundle to Hugging Face `main`. Keep the deployed `frontend/dist/` in sync with `frontend/src/`. The Space rebuilds the app from this repository's Dockerfile.
 
-Use one source of truth:
+- Keep `HF_SPACE_TOKEN` in Actions Secrets. Keep tokens out of Git remote URLs and logs.
+- Optional settings include `SEMANTIC_SCHOLAR_API_KEY` and `REDIS_URL`. Without Redis, the application falls back to an in-memory cache. Include `https://paperdeck.scansci.com` in `CORS_ORIGINS` when needed.
+- If the Space repeatedly fails to boot, restart it normally first. Reserve a factory reboot for last-resort recovery.
 
-1. Push application changes to GitHub
-2. Mirror the deploy branch to Hugging Face `main`
-3. Let Hugging Face rebuild the Docker app from source
-4. Keep Cloudflare proxy config in `scansci-portal-repo`
+### Validation Checklist
 
-### Hugging Face
-
-The Hugging Face Space is configured as a Docker Space using this repository layout.
-The Docker image serves the checked-in `frontend/dist/` bundle to keep Hugging Face builds fast and predictable.
-
-Recommended runtime env vars:
-
-- `SEMANTIC_SCHOLAR_API_KEY` (optional)
-- `REDIS_URL` (optional; app falls back to in-memory cache)
-- `CORS_ORIGINS` with `https://paperdeck.scansci.com` included when needed
-
-### Cloudflare
-
-`paperdeck.scansci.com` should be routed by the Worker defined in:
-
-- `D:\VSP\scansci-portal-repo\worker\paper-deck-proxy.js`
-
-## Deployment Policy
-
-PaperDeck follows the same production topology as Paper Atlas.
-It is not a Cloudflare Pages app. It is a Hugging Face Space behind a Cloudflare Worker.
-
-The GitHub Actions workflow in this repository mirrors GitHub to Hugging Face, runs frontend/backend smoke tests, and fails if the checked-in `frontend/dist/` bundle is stale.
-
-Required GitHub Actions secret:
-
-- `HF_SPACE_TOKEN`
-
-Operational notes:
-
-- `frontend/dist/` is part of the deployment artifact set and must stay in sync with `frontend/src/`.
-- If Hugging Face gets stuck after repeated failed boots, use a normal restart first and a factory reboot only as break-glass recovery.
-- Keep the Hugging Face token in secrets or credentials only; do not store it in local git remotes or paste it into logs.
-
-## Validation Checklist
-
-Before pushing:
-
-- Frontend loads in Chinese and English
-- `/health` returns `{"status":"ok"}`
-- `/api/seeds/search`, `/api/profile/generate`, `/api/recommend`, `/api/cards/generate` respond correctly
-- Discovery, Draw, Subscriptions, and Library views render correctly in light and dark themes
-- The header shows the AI settings gear in Chinese and English, and the modal opens correctly
-- An active custom provider writes `paper-deck-ai-providers` / `paper-deck-ai-active` into browser `localStorage`
-- Card detail shows a stable identifier line with DOI or fallback ID
+- Test Discovery, Draw, Subscriptions and Library in both languages and light and dark themes.
+- Check `/health`, `/api/seeds/search`, `/api/profile/generate`, `/api/recommend` and `/api/cards/generate`.
+- Verify the AI settings gear and modal in both languages and check the local storage keys.
+- Confirm that card details show the DOI or fallback identifier.
