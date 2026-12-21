@@ -77,3 +77,22 @@ Pushes to a deployment branch trigger GitHub Actions to build the frontend, chec
 - Check `/health`, `/api/seeds/search`, `/api/profile/generate`, `/api/recommend` and `/api/cards/generate`.
 - Verify the AI settings gear and modal in both languages and check the local storage keys.
 - Confirm that card details show the DOI or fallback identifier.
+
+## About the author
+
+<p align="center">
+  <a href="https://raw.githubusercontent.com/Rimagination/easygee/main/assets/readme/author-card.webp"><img src="https://raw.githubusercontent.com/Rimagination/easygee/main/assets/readme/author-card.webp" width="800" alt="Contact card for 川柏同学 with GitHub handle Rimagination and a WeChat QR code. Open the full-size image."></a>
+</p>
+
+## Star History
+
+<p align="center">
+  <a href="https://www.star-history.com/?repos=Rimagination%2Fpaper-deck&amp;type=date&amp;legend=top-left">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=Rimagination%2Fpaper-deck&amp;type=date&amp;legend=top-left&amp;theme=dark">
+      <img src="https://api.star-history.com/svg?repos=Rimagination%2Fpaper-deck&amp;type=date&amp;legend=top-left&amp;theme=light" width="720" alt="GitHub star history for Rimagination/paper-deck">
+    </picture>
+  </a>
+</p>
+
+[Open the interactive Star History chart](https://www.star-history.com/?repos=Rimagination%2Fpaper-deck&type=date&legend=top-left)
