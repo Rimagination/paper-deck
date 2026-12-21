@@ -2,11 +2,15 @@
   <img src="https://raw.githubusercontent.com/Rimagination/scansci-portal/main/assets/covers/paper-deck-cover.svg" alt="PaperDeck" width="620">
 </p>
 
+<div align="center">
+
 # PaperDeck
 
 **简体中文** · [English](./.github/README.md)
 
 **[打开 PaperDeck](https://paperdeck.scansci.com/)**，通过抽卡浏览学术论文。先用卡片挑选想读的研究，再回到原文核对方法和结论。
+
+</div>
 
 ## 快速开始
 

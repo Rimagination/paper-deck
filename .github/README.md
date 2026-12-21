@@ -2,11 +2,15 @@
   <img src="https://raw.githubusercontent.com/Rimagination/scansci-portal/main/assets/covers/paper-deck-cover.svg" alt="PaperDeck" width="620">
 </p>
 
+<div align="center">
+
 # PaperDeck
 
 [简体中文](../README.zh-CN.md) · **English**
 
 **[Open PaperDeck](https://paperdeck.scansci.com/)** to discover papers by browsing research cards. Pick what to read, then check the methods and conclusions in the original paper.
+
+</div>
 
 ## Quick start
 
