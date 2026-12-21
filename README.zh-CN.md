@@ -4,7 +4,7 @@
 
 # PaperDeck
 
-**简体中文** · [English](./README.md)
+**简体中文** · [English](./.github/README.md)
 
 **[打开 PaperDeck](https://paperdeck.scansci.com/)**，通过抽卡浏览学术论文。先用卡片挑选想读的研究，再回到原文核对方法和结论。
 
