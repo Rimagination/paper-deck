@@ -8,6 +8,10 @@ license: mit
 app_port: 7860
 ---
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Rimagination/scansci-portal/main/assets/covers/paper-deck-cover.svg" alt="PaperDeck" width="620">
+</p>
+
 # PaperDeck
 
 [简体中文](./README.zh-CN.md) · **English**
